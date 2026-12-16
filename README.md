@@ -25,7 +25,8 @@ This recursive pattern enables:
 ## Architecture
 
 - **Framework**: NestJS 11.x with TypeScript
-- **Database Clients**: MySQL (via `mysql2`), PostgreSQL (via `pg`), and MongoDB (via `mongodb`)
+- **Database Clients**: MySQL (via `mysql2`), PostgreSQL (via `pg`), MongoDB (via `mongodb`) and Redis (via `ioredis`)
+- **Message Brokers**: RabbitMQ (via `amqplib`) and Kafka (via `kafkajs`)
 - **HTTP Client**: Axios
 - **Port**: 4000 (default)
 
@@ -106,6 +107,12 @@ Execution flow:
 
 - **`GET /health`** - Returns `"OK"` to verify the service is running
 
+### Message Brokers
+
+- **`POST /amqp/publish`**, **`/amqp/publish-batch`**, **`/amqp/publish-raw`** - Publish to RabbitMQ
+- **`POST /amqp/consume`**, **`/amqp/subscribe`** - Read from RabbitMQ
+- **`POST /kafka/produce`**, **`/kafka/consume`** - Produce to and consume from Kafka
+
 ### Test Execution
 
 - **`ALL /*`** - Catch-all endpoint that accepts test actions on any path
@@ -135,9 +142,9 @@ Execution flow:
   // Optional: Database queries to execute
   queries?: [
     {
-      databaseType: "mysql" | "postgres" | "mongodb",
+      databaseType: "mysql" | "postgres" | "mongodb" | "redis",
       connectionString: string,  // Database connection string
-      command: string            // SQL query (MySQL/PostgreSQL) or JSON operation (MongoDB)
+      command: string            // SQL (MySQL/PostgreSQL), a JSON operation (MongoDB) or a command line such as `GET key` (Redis)
     }
   ],
 
@@ -412,51 +419,49 @@ If a request fails, the error information is captured:
 ## Project Structure
 
 ```
-tools/traffic-tester/
+.
 ├── src/
 │   ├── main.ts                    # Application entry point
 │   ├── app.module.ts              # NestJS module configuration
-│   ├── app.controller.ts          # Main controller handling test actions
-│   ├── app.types.ts               # TypeScript type definitions
-│   ├── dbClients/                 # Database client implementations
-│   │   ├── mysql.client.ts        # MySQL query executor
-│   │   ├── postgres.client.ts     # PostgreSQL query executor
-│   │   └── mongodb.client.ts       # MongoDB operation executor
-│   └── types/                     # Type definitions
-│       └── IDatabaseQueryResult.ts
+│   ├── app.controller.ts          # Action handler and broker endpoints
+│   ├── app.types.ts               # Action types
+│   ├── dbClients/                 # MySQL, PostgreSQL, MongoDB and Redis clients
+│   ├── brokerClients/             # RabbitMQ and Kafka clients
+│   └── types/
+├── .dokkimi/                      # Dokkimi test definitions (see "Testing with Dokkimi")
+│   ├── definitions/
+│   ├── shared/
+│   └── init-files/
+├── Dockerfile
 ├── package.json
-├── tsconfig.json
-├── tsconfig.build.json
-├── nest-cli.json
-└── README.md
+└── nest-cli.json
 ```
 
 ## Installation & Running
 
 ### Prerequisites
 
-- Node.js (v18 or higher recommended)
-- npm or yarn
+- Node.js 22
+- Yarn (the repo pins Yarn 4 in `.yarn/releases`; any `yarn` on your PATH uses it)
 - Docker (optional, for containerized deployment)
 
 ### Setup
 
 ```bash
-cd tools/traffic-tester
-npm install  # or yarn install
+yarn install
 ```
 
 ### Development
 
 ```bash
-npm run start:dev  # Starts with hot-reload
+yarn start:dev  # Starts with hot-reload
 ```
 
 ### Production
 
 ```bash
-npm run build
-npm run start:prod
+yarn build
+yarn start:prod
 ```
 
 ### Docker
@@ -464,16 +469,13 @@ npm run start:prod
 #### Building the Docker Image
 
 ```bash
-cd tools/traffic-tester
-./build.sh
-# or
-docker build -t dokkimi/traffic-tester:latest .
+docker build -t ghcr.io/dokkimi/traffic-tester:latest .
 ```
 
 #### Running with Docker
 
 ```bash
-docker run -p 4000:4000 dokkimi/traffic-tester:latest
+docker run -p 4000:4000 ghcr.io/dokkimi/traffic-tester:latest
 ```
 
 #### With Custom Configuration
@@ -481,7 +483,7 @@ docker run -p 4000:4000 dokkimi/traffic-tester:latest
 ```bash
 docker run -p 4000:4000 \
   -e NODE_ENV=production \
-  dokkimi/traffic-tester:latest
+  ghcr.io/dokkimi/traffic-tester:latest
 ```
 
 ## Dependencies
@@ -494,6 +496,9 @@ docker run -p 4000:4000 \
 - `mongodb` - MongoDB database client
 - `mysql2` - MySQL database client
 - `pg` - PostgreSQL database client
+- `ioredis` - Redis client
+- `amqplib` - RabbitMQ client
+- `kafkajs` - Kafka client
 - `rxjs` - Reactive extensions
 
 ### Development Dependencies
@@ -560,11 +565,16 @@ docker run -p 4000:4000 \
 - [ ] Support for more database types
 - [ ] Add request queuing and concurrency limits
 
-## Related Services
+## Testing with Dokkimi
 
-- **control-tower**: May call this service to execute test suites
-- **interceptor**: May be used to proxy requests in test scenarios
-- **log-processor-service**: May process logs generated during test execution
+`.dokkimi/` holds 36 test definitions that use this service to exercise Dokkimi: HTTP traffic between services, mocks, assertions, variables, and PostgreSQL, MySQL, MongoDB and Redis. (The RabbitMQ and Kafka endpoints have no definitions yet.)
+
+```bash
+docker build -t ghcr.io/dokkimi/traffic-tester:latest .
+dokkimi run .dokkimi
+```
+
+CI runs the same suite with [`dokkimi/github-action`](https://github.com/dokkimi/github-action) (see `.github/workflows/dokkimi.yml`).
 
 ## Troubleshooting
 
