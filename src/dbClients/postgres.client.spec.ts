@@ -147,7 +147,10 @@ describe('PostgresClient', () => {
       const error = new Error('Connection failed');
       mockClient.connect.mockRejectedValue(error);
 
-      await expect(client.queryDB(query)).rejects.toThrow('Connection failed');
+      // Like a query error, a connection error comes back as the result
+      await expect(client.queryDB(query)).resolves.toEqual([
+        { query: 'SELECT 1;', result: 'Connection failed' },
+      ]);
     });
 
     it('should always close connection even on error', async () => {

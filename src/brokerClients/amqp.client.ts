@@ -98,9 +98,7 @@ export class AmqpClient {
     return { published: req.messages.length };
   }
 
-  async consume(
-    req: AmqpConsumeRequest,
-  ): Promise<{ messages: unknown[] }> {
+  async consume(req: AmqpConsumeRequest): Promise<{ messages: unknown[] }> {
     const conn = await amqplib.connect(req.connectionString);
     const ch = await conn.createChannel();
 
@@ -132,9 +130,7 @@ export class AmqpClient {
     return { messages };
   }
 
-  async subscribe(
-    req: AmqpSubscribeRequest,
-  ): Promise<{ messages: unknown[] }> {
+  async subscribe(req: AmqpSubscribeRequest): Promise<{ messages: unknown[] }> {
     const conn = await amqplib.connect(req.connectionString);
     const ch = await conn.createChannel();
 

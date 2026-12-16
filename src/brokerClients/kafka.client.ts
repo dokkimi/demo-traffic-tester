@@ -20,9 +20,7 @@ export interface KafkaConsumeRequest {
 
 @Injectable()
 export class KafkaClient {
-  async produce(
-    req: KafkaProduceRequest,
-  ): Promise<{ produced: number }> {
+  async produce(req: KafkaProduceRequest): Promise<{ produced: number }> {
     const kafka = new Kafka({
       clientId: 'traffic-tester',
       brokers: req.brokers,
@@ -36,10 +34,7 @@ export class KafkaClient {
       topic: req.topic,
       messages: req.messages.map((m) => ({
         key: m.key ?? undefined,
-        value:
-          typeof m.value === 'string'
-            ? m.value
-            : JSON.stringify(m.value),
+        value: typeof m.value === 'string' ? m.value : JSON.stringify(m.value),
       })),
     });
 
@@ -47,9 +42,7 @@ export class KafkaClient {
     return { produced: req.messages.length };
   }
 
-  async consume(
-    req: KafkaConsumeRequest,
-  ): Promise<{ messages: unknown[] }> {
+  async consume(req: KafkaConsumeRequest): Promise<{ messages: unknown[] }> {
     const kafka = new Kafka({
       clientId: 'traffic-tester',
       brokers: req.brokers,

@@ -227,7 +227,8 @@ describe('AppController', () => {
         }),
       };
 
-      mockedAxios.create.mockReturnValue(mockAxiosInstance as any);
+      // The controller calls the instance itself: axios.create(...)(config)
+      mockedAxios.create.mockReturnValue(mockAxiosInstance.request as any);
 
       await controller.handleActions(action, mockResponse as Response);
 
@@ -269,7 +270,8 @@ describe('AppController', () => {
         }),
       };
 
-      mockedAxios.create.mockReturnValue(mockAxiosInstance as any);
+      // The controller calls the instance itself: axios.create(...)(config)
+      mockedAxios.create.mockReturnValue(mockAxiosInstance.request as any);
       (mockedAxios.isAxiosError as unknown as jest.Mock) = jest
         .fn()
         .mockReturnValue(true);
@@ -305,7 +307,8 @@ describe('AppController', () => {
         request: jest.fn().mockRejectedValue(new Error('Generic error')),
       };
 
-      mockedAxios.create.mockReturnValue(mockAxiosInstance as any);
+      // The controller calls the instance itself: axios.create(...)(config)
+      mockedAxios.create.mockReturnValue(mockAxiosInstance.request as any);
       (mockedAxios.isAxiosError as unknown as jest.Mock) = jest
         .fn()
         .mockReturnValue(false);
@@ -351,7 +354,8 @@ describe('AppController', () => {
         }),
       };
 
-      mockedAxios.create.mockReturnValue(mockAxiosInstance as any);
+      // The controller calls the instance itself: axios.create(...)(config)
+      mockedAxios.create.mockReturnValue(mockAxiosInstance.request as any);
 
       await controller.handleActions(action, mockResponse as Response);
 
@@ -408,7 +412,8 @@ describe('AppController', () => {
         }),
       };
 
-      mockedAxios.create.mockReturnValue(mockAxiosInstance as any);
+      // The controller calls the instance itself: axios.create(...)(config)
+      mockedAxios.create.mockReturnValue(mockAxiosInstance.request as any);
 
       await controller.handleActions(action, mockResponse as Response);
 

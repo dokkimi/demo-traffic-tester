@@ -14,6 +14,7 @@ export class MySQLClient {
       .map((q) => q.trim())
       .filter((q) => !!q);
     const query = queries[queries.length - 1];
+    if (!query) return [];
 
     const connection = await mysql.createConnection(connectionString);
 
