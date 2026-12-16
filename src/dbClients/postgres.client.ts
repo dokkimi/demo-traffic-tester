@@ -16,6 +16,7 @@ export class PostgresClient {
       .filter((q) => !!q)
       .map((q) => q + ';');
     const query = queries[queries.length - 1];
+    if (!query) return [];
 
     try {
       await connection.connect();

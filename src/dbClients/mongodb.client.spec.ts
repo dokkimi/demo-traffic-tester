@@ -366,7 +366,8 @@ describe('MongoDBClient', () => {
       const result = await client.queryDB(query);
 
       expect(result[0].result).toContain('Unexpected token');
-      expect(mockMongoClient.close).toHaveBeenCalled();
+      // The command is parsed before connecting, so nothing was opened
+      expect(mockMongoClient.connect).not.toHaveBeenCalled();
     });
 
     it('should handle unsupported operation', async () => {
