@@ -567,7 +567,7 @@ docker run -p 4000:4000 \
 
 ## Testing with Dokkimi
 
-`.dokkimi/` holds 36 test definitions that use this service to exercise Dokkimi: HTTP traffic between services, mocks, assertions, variables, and PostgreSQL, MySQL, MongoDB and Redis. (The RabbitMQ and Kafka endpoints have no definitions yet.)
+`.dokkimi/` holds 39 test definitions that use this service to exercise Dokkimi: HTTP traffic between services, mocks, assertions, variables, PostgreSQL, MySQL, MongoDB and Redis, and RabbitMQ and Kafka (in `definitions/broker/`).
 
 ```bash
 docker build -t ghcr.io/dokkimi/traffic-tester:latest .
