@@ -9,6 +9,13 @@ import { Module } from '@nestjs/common';
 
 @Module({
   controllers: [AppController],
-  providers: [MySQLClient, PostgresClient, MongoDBClient, RedisClient, AmqpClient, KafkaClient],
+  providers: [
+    MySQLClient,
+    PostgresClient,
+    MongoDBClient,
+    RedisClient,
+    AmqpClient,
+    KafkaClient,
+  ],
 })
 export class AppModule {}
