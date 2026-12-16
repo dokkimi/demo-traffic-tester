@@ -34,3 +34,8 @@ lerna-debug.log*
 !.vscode/launch.json
 !.vscode/extensions.json
 
+
+# Yarn 4: keep the checked-in release, ignore the rest
+.yarn/*
+!.yarn/releases
+!.yarn/plugins
