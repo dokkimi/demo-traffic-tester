@@ -58,67 +58,57 @@ tests:
           query: MGET par-1 par-2 par-3
         assertions:
           - assertions:
-              - path: success
+              - path: $.response.success
                 operator: eq
                 value: true
-              - path: data
-                operator: length
+              - count: $.response.data
+                operator: eq
                 value: 3
-              - path: data[0].value
+              - path: $.response.data[0].value
                 operator: eq
                 value: alpha
-              - path: data[1].value
+              - path: $.response.data[1].value
                 operator: eq
                 value: beta
-              - path: data[2].value
+              - path: $.response.data[2].value
                 operator: eq
                 value: gamma
-
   - name: Bulk MSET and MGET with many keys
     steps:
       - name: MSET 20 keys at once
         action:
           type: dbQuery
           database: redis-db
-          query: >
-            MSET
-            bulk-01 v01 bulk-02 v02 bulk-03 v03 bulk-04 v04 bulk-05 v05
-            bulk-06 v06 bulk-07 v07 bulk-08 v08 bulk-09 v09 bulk-10 v10
-            bulk-11 v11 bulk-12 v12 bulk-13 v13 bulk-14 v14 bulk-15 v15
-            bulk-16 v16 bulk-17 v17 bulk-18 v18 bulk-19 v19 bulk-20 v20
+          query: |
+            MSET bulk-01 v01 bulk-02 v02 bulk-03 v03 bulk-04 v04 bulk-05 v05 bulk-06 v06 bulk-07 v07 bulk-08 v08 bulk-09 v09 bulk-10 v10 bulk-11 v11 bulk-12 v12 bulk-13 v13 bulk-14 v14 bulk-15 v15 bulk-16 v16 bulk-17 v17 bulk-18 v18 bulk-19 v19 bulk-20 v20
         assertions:
           - assertions:
-              - path: success
+              - path: $.response.success
                 operator: eq
                 value: true
-              - path: data[0].value
+              - path: $.response.data[0].value
                 operator: eq
                 value: OK
       - name: MGET all 20 keys
         action:
           type: dbQuery
           database: redis-db
-          query: >
-            MGET
-            bulk-01 bulk-02 bulk-03 bulk-04 bulk-05
-            bulk-06 bulk-07 bulk-08 bulk-09 bulk-10
-            bulk-11 bulk-12 bulk-13 bulk-14 bulk-15
-            bulk-16 bulk-17 bulk-18 bulk-19 bulk-20
+          query: |
+            MGET bulk-01 bulk-02 bulk-03 bulk-04 bulk-05 bulk-06 bulk-07 bulk-08 bulk-09 bulk-10 bulk-11 bulk-12 bulk-13 bulk-14 bulk-15 bulk-16 bulk-17 bulk-18 bulk-19 bulk-20
         assertions:
           - assertions:
-              - path: success
+              - path: $.response.success
                 operator: eq
                 value: true
-              - path: data
-                operator: length
+              - count: $.response.data
+                operator: eq
                 value: 20
-              - path: data[0].value
+              - path: $.response.data[0].value
                 operator: eq
                 value: v01
-              - path: data[19].value
+              - path: $.response.data[19].value
                 operator: eq
                 value: v20
-
   - name: Concurrent INCR on the same key
     steps:
       - name: Initialize counter
@@ -128,7 +118,7 @@ tests:
           query: SET race-counter 0
         assertions:
           - assertions:
-              - path: success
+              - path: $.response.success
                 operator: eq
                 value: true
       - name: Parallel requests
@@ -151,13 +141,12 @@ tests:
           query: GET race-counter
         assertions:
           - assertions:
-              - path: success
+              - path: $.response.success
                 operator: eq
                 value: true
-              - path: data[0].value
+              - path: $.response.data[0].value
                 operator: eq
                 value: '3'
-
   - name: Mixed data structures in parallel
     steps:
       - name: Parallel requests

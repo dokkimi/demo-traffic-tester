@@ -25,22 +25,21 @@ tests:
                 command: SELECT * FROM nonexistent_table_xyz
         assertions:
           - assertions:
-              - path: response.status
+              - path: $.response.status
                 operator: eq
                 value: 200
-              - path: response.body.queryResults
-                operator: length
+              - count: $.response.body.queryResults
+                operator: eq
                 value: 1
-              - path: response.body.queryResults[0][0].query
+              - path: $.response.body.queryResults[0][0].query
                 operator: contains
                 value: nonexistent_table_xyz
-              - path: response.body.queryResults[0][0].result
-                operator: type
+              - type: $.response.body.queryResults[0][0].result
+                operator: eq
                 value: string
-              - path: response.body.queryResults[0][0].result
+              - path: $.response.body.queryResults[0][0].result
                 operator: contains
                 value: does not exist
-
   - name: Malformed MySQL query returns error in queryResults
     variables:
       mysqlConnStr: mysql://dokkimi:dokkimi@mysql-db:3306/dokkimi
@@ -59,22 +58,21 @@ tests:
                 command: INVALID SQL SYNTAX HERE !!!
         assertions:
           - assertions:
-              - path: response.status
+              - path: $.response.status
                 operator: eq
                 value: 200
-              - path: response.body.queryResults
-                operator: length
+              - count: $.response.body.queryResults
+                operator: eq
                 value: 1
-              - path: response.body.queryResults[0][0].query
+              - path: $.response.body.queryResults[0][0].query
                 operator: eq
                 value: INVALID SQL SYNTAX HERE !!!
-              - path: response.body.queryResults[0][0].result
-                operator: type
+              - type: $.response.body.queryResults[0][0].result
+                operator: eq
                 value: string
-              - path: response.body.queryResults[0][0].result
+              - path: $.response.body.queryResults[0][0].result
                 operator: contains
                 value: error in your SQL syntax
-
   - name: Unknown database type returns null in queryResults
     steps:
       - name: Send a query with an unrecognized databaseType
@@ -91,13 +89,13 @@ tests:
                 command: SELECT 1 FROM DUAL
         assertions:
           - assertions:
-              - path: response.status
+              - path: $.response.status
                 operator: eq
                 value: 200
-              - path: response.body.queryResults
-                operator: length
+              - count: $.response.body.queryResults
+                operator: eq
                 value: 1
-              - path: response.body.queryResults[0]
+              - path: $.response.body.queryResults[0]
                 operator: isEmpty
-              - path: response.body.results
+              - path: $.response.body.results
                 operator: isEmpty

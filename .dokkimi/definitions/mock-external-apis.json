@@ -81,17 +81,17 @@
             {
               "assertions": [
                 {
-                  "path": "response.status",
+                  "path": "$.response.status",
                   "operator": "eq",
                   "value": 200
                 },
                 {
-                  "path": "response.body.results[0].id",
+                  "path": "$.response.body.results[0].id",
                   "operator": "eq",
                   "value": "ext-001"
                 },
                 {
-                  "path": "response.body.results[0].value",
+                  "path": "$.response.body.results[0].value",
                   "operator": "eq",
                   "value": "mocked-response"
                 }
@@ -99,16 +99,32 @@
             },
             {
               "match": {
-                "origin": "service-a",
-                "url": "api.example.com/v1/data"
-              },
-              "count": {
-                "operator": "eq",
-                "value": 1
+                "path": "$.traffic",
+                "where": [
+                  {
+                    "path": "$$.origin",
+                    "operator": "eq",
+                    "value": "service-a"
+                  },
+                  {
+                    "path": "$$.to",
+                    "operator": "eq",
+                    "value": "api.example.com"
+                  },
+                  {
+                    "path": "$$.request.url",
+                    "operator": "contains",
+                    "value": "/v1/data"
+                  }
+                ],
+                "count": {
+                  "operator": "eq",
+                  "value": 1
+                }
               },
               "assertions": [
                 {
-                  "path": "response.status",
+                  "path": "$.match.response.status",
                   "operator": "eq",
                   "value": 200
                 }
@@ -145,12 +161,12 @@
             {
               "assertions": [
                 {
-                  "path": "response.status",
+                  "path": "$.response.status",
                   "operator": "eq",
                   "value": 200
                 },
                 {
-                  "path": "response.body.results[0].status",
+                  "path": "$.response.body.results[0].status",
                   "operator": "eq",
                   "value": 500
                 }
@@ -187,17 +203,17 @@
             {
               "assertions": [
                 {
-                  "path": "response.status",
+                  "path": "$.response.status",
                   "operator": "eq",
                   "value": 200
                 },
                 {
-                  "path": "response.body.results[0].accepted",
+                  "path": "$.response.body.results[0].accepted",
                   "operator": "eq",
                   "value": true
                 },
                 {
-                  "path": "responseTime",
+                  "path": "$.responseTime",
                   "operator": "gte",
                   "value": 200
                 }
@@ -205,13 +221,33 @@
             },
             {
               "match": {
-                "origin": "service-b",
-                "method": "POST",
-                "url": "hooks.example.com/webhook"
-              },
-              "count": {
-                "operator": "eq",
-                "value": 1
+                "path": "$.traffic",
+                "where": [
+                  {
+                    "path": "$$.origin",
+                    "operator": "eq",
+                    "value": "service-b"
+                  },
+                  {
+                    "path": "$$.request.method",
+                    "operator": "eq",
+                    "value": "POST"
+                  },
+                  {
+                    "path": "$$.to",
+                    "operator": "eq",
+                    "value": "hooks.example.com"
+                  },
+                  {
+                    "path": "$$.request.url",
+                    "operator": "contains",
+                    "value": "/webhook"
+                  }
+                ],
+                "count": {
+                  "operator": "eq",
+                  "value": 1
+                }
               }
             }
           ]

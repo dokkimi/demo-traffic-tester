@@ -24,42 +24,40 @@ tests:
           actions:
             - type: dbQuery
               database: products-db
-              query: 'SELECT COUNT(*) AS cnt FROM products'
+              query: SELECT COUNT(*) AS cnt FROM products
             - type: dbQuery
               database: orders-db
-              query: 'SELECT COUNT(*) AS cnt FROM orders'
+              query: SELECT COUNT(*) AS cnt FROM orders
   - name: products table does not exist in orders-db
     steps:
       - name: Query products table on orders-db should fail
         action:
           type: dbQuery
           database: orders-db
-          query: 'SELECT * FROM products'
+          query: SELECT * FROM products
         assertions:
           - assertions:
-              - path: success
+              - path: $.response.success
                 operator: eq
                 value: false
-              - path: error
+              - path: $.response.error
                 operator: contains
                 value: products
-
   - name: orders table does not exist in products-db
     steps:
       - name: Query orders table on products-db should fail
         action:
           type: dbQuery
           database: products-db
-          query: 'SELECT * FROM orders'
+          query: SELECT * FROM orders
         assertions:
           - assertions:
-              - path: success
+              - path: $.response.success
                 operator: eq
                 value: false
-              - path: error
+              - path: $.response.error
                 operator: contains
                 value: orders
-
   - name: Parallel writes to both instances
     steps:
       - name: Parallel requests
@@ -68,10 +66,10 @@ tests:
           actions:
             - type: dbQuery
               database: products-db
-              query: "INSERT INTO products (name, price, stock) VALUES ('Contraption', 29.99, 10)"
+              query: INSERT INTO products (name, price, stock) VALUES ('Contraption', 29.99, 10)
             - type: dbQuery
               database: orders-db
-              query: "INSERT INTO orders (customer_name, total_cents, status) VALUES ('Dave', 3500, 'pending')"
+              query: INSERT INTO orders (customer_name, total_cents, status) VALUES ('Dave', 3500, 'pending')
   - name: Read back from both instances after writes
     steps:
       - name: Parallel requests
@@ -80,10 +78,10 @@ tests:
           actions:
             - type: dbQuery
               database: products-db
-              query: "SELECT name, price, stock FROM products WHERE name = 'Contraption'"
+              query: SELECT name, price, stock FROM products WHERE name = 'Contraption'
             - type: dbQuery
               database: orders-db
-              query: "SELECT customer_name, total_cents, status FROM orders WHERE customer_name = 'Dave'"
+              query: SELECT customer_name, total_cents, status FROM orders WHERE customer_name = 'Dave'
   - name: Typed results from both instances
     steps:
       - name: Parallel requests
@@ -92,7 +90,7 @@ tests:
           actions:
             - type: dbQuery
               database: products-db
-              query: 'SELECT id, name FROM products WHERE id = 1'
+              query: SELECT id, name FROM products WHERE id = 1
             - type: dbQuery
               database: orders-db
-              query: 'SELECT id, total_cents FROM orders WHERE id = 1'
+              query: SELECT id, total_cents FROM orders WHERE id = 1
