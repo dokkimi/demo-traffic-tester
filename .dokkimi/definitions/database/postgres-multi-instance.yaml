@@ -24,42 +24,40 @@ tests:
           actions:
             - type: dbQuery
               database: users-db
-              query: 'SELECT COUNT(*)::int AS cnt FROM users'
+              query: SELECT COUNT(*)::int AS cnt FROM users
             - type: dbQuery
               database: orders-db
-              query: 'SELECT COUNT(*)::int AS cnt FROM orders'
+              query: SELECT COUNT(*)::int AS cnt FROM orders
   - name: users table does not exist in orders-db
     steps:
       - name: Query users table on orders-db should fail
         action:
           type: dbQuery
           database: orders-db
-          query: 'SELECT * FROM users'
+          query: SELECT * FROM users
         assertions:
           - assertions:
-              - path: success
+              - path: $.response.success
                 operator: eq
                 value: false
-              - path: error
+              - path: $.response.error
                 operator: contains
                 value: users
-
   - name: orders table does not exist in users-db
     steps:
       - name: Query orders table on users-db should fail
         action:
           type: dbQuery
           database: users-db
-          query: 'SELECT * FROM orders'
+          query: SELECT * FROM orders
         assertions:
           - assertions:
-              - path: success
+              - path: $.response.success
                 operator: eq
                 value: false
-              - path: error
+              - path: $.response.error
                 operator: contains
                 value: orders
-
   - name: Parallel writes to both instances
     steps:
       - name: Parallel requests
@@ -68,10 +66,10 @@ tests:
           actions:
             - type: dbQuery
               database: users-db
-              query: "INSERT INTO users (email, name) VALUES ('dave@example.com', 'Dave') RETURNING id, name"
+              query: INSERT INTO users (email, name) VALUES ('dave@example.com', 'Dave') RETURNING id, name
             - type: dbQuery
               database: orders-db
-              query: "INSERT INTO orders (customer_name, total_cents, status) VALUES ('Dave', 3500, 'pending') RETURNING id, customer_name"
+              query: INSERT INTO orders (customer_name, total_cents, status) VALUES ('Dave', 3500, 'pending') RETURNING id, customer_name
   - name: Read back from both instances after writes
     steps:
       - name: Parallel requests
@@ -80,10 +78,10 @@ tests:
           actions:
             - type: dbQuery
               database: users-db
-              query: "SELECT name, email FROM users WHERE email = 'dave@example.com'"
+              query: SELECT name, email FROM users WHERE email = 'dave@example.com'
             - type: dbQuery
               database: orders-db
-              query: "SELECT customer_name, total_cents, status FROM orders WHERE customer_name = 'Dave'"
+              query: SELECT customer_name, total_cents, status FROM orders WHERE customer_name = 'Dave'
   - name: Typed results from both instances
     steps:
       - name: Parallel requests
@@ -92,7 +90,7 @@ tests:
           actions:
             - type: dbQuery
               database: users-db
-              query: 'SELECT id, name FROM users WHERE id = 1'
+              query: SELECT id, name FROM users WHERE id = 1
             - type: dbQuery
               database: orders-db
-              query: 'SELECT id, total_cents FROM orders WHERE id = 1'
+              query: SELECT id, total_cents FROM orders WHERE id = 1
