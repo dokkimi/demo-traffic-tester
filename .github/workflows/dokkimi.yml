@@ -22,7 +22,7 @@ jobs:
         run: docker build -t ghcr.io/dokkimi/traffic-tester:latest .
 
       - name: Run Dokkimi tests
-        uses: dokkimi/github-action@v1
+        uses: dokkimi/github-action@free-disk-in-background
         with:
           tests: .dokkimi
           max-parallel: 3
